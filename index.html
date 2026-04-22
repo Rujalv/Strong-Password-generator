@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strong Password Generator</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            background: #1a1a2e;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #16213e;
+            padding: 12px 25px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border: 1px solid #0f3460;
+        }
+
+        .navbar-brand {
+            color: #00ff88;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .navbar-right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 6px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .nav-btn.login    { background: #4d96ff; color: #fff; }
+        .nav-btn.register { background: #00ff88; color: #1a1a2e; }
+        .nav-btn.logout   { background: #ff6b6b; color: #fff; }
+        .nav-btn.dashboard-btn { background: #ffd93d; color: #1a1a2e; }
+        .nav-btn:hover    { opacity: 0.85; }
+
+        .user-info {
+            color: #00ff88;
+            font-size: 13px;
+        }
+
+        /* Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        /* Cards */
+        .card {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #0f3460;
+        }
+
+        .card-title {
+            color: #00ff88;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #0f3460;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            color: #888;
+            font-size: 12px;
+            display: block;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            background: #1a1a2e;
+            border: 1px solid #0f3460;
+            border-radius: 7px;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: #00ff88;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 5px;
+        }
+
+        .btn-green  { background: #00ff88; color: #1a1a2e; }
+        .btn-blue   { background: #4d96ff; color: #fff; }
+        .btn-red    { background: #ff6b6b; color: #fff; }
+        .btn-yellow { background: #ffd93d; color: #1a1a2e; }
+        .btn:hover  { opacity: 0.85; transform: translateY(-1px); }
+
+        /* Slider */
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .slider-row label {
+            color: #fff;
+            font-size: 13px;
+            min-width: 100px;
+        }
+
+        .slider-row input[type="range"] {
+            flex: 1;
+            accent-color: #00ff88;
+            cursor: pointer;
+        }
+
+        .length-num {
+            color: #00ff88;
+            font-size: 18px;
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+            background: #0f3460;
+            padding: 2px 8px;
+            border-radius: 5px;
+        }
+
+        .quick-btns {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .quick-btn {
+            background: #0f3460;
+            color: #00ff88;
+            border: 1px solid #00ff88;
+            padding: 3px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .quick-btn:hover { background: #00ff88; color: #1a1a2e; }
+
+        /* Checkboxes */
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            border-bottom: 1px solid #0f3460;
+        }
+
+        .check-row:last-child { border: none; }
+        .check-row input      { width:16px; height:16px; accent-color:#00ff88; }
+        .check-row label      { font-size:13px; cursor:pointer; flex:1; }
+        .check-row .eg        { color:#555; font-size:11px; }
+
+        .up { color: #ff6b6b; }
+        .lo { color: #ffd93d; }
+        .nu { color: #6bcb77; }
+        .sy { color: #4d96ff; }
+
+        /* Password Display */
+        .password-result {
+            background: #0f3460;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin: 12px 0;
+            border: 1px solid #00ff88;
+        }
+
+        .password-result label {
+            color: #888;
+            font-size: 11px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        #pwd-display {
+            color: #00ff88;
+            font-family: "Courier New", monospace;
+            font-size: 14px;
+            font-weight: bold;
+            word-break: break-all;
+            letter-spacing: 1px;
+        }
+
+        /* Action Buttons Row */
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .act-btn {
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .act-btn:hover { opacity:0.85; }
+
+        /* Strength Bar */
+        .strength-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .strength-header span { color:#fff; font-size:12px; }
+
+        .str-bar-bg {
+            background: #0f3460;
+            border-radius: 8px;
+            height: 10px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+
+        #str-bar {
+            height: 100%;
+            border-radius: 8px;
+            width: 0%;
+            transition: all 0.5s;
+        }
+
+        .str-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .str-labels span { font-size:10px; color:#555; }
+
+        /* Recommendations */
+        .rec-list {
+            margin-top: 10px;
+        }
+
+        .rec-item {
+            background: #1a1a2e;
+            border-left: 3px solid #00ff88;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            border-radius: 0 6px 6px 0;
+            color: #aaa;
+            font-size: 12px;
+        }
+
+        /* Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #0f3460;
+        }
+
+        .stat-card .num {
+            color: #00ff88;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .stat-card .lbl {
+            color: #888;
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        /* Saved Passwords List */
+        .pwd-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .pwd-item {
+            background: #1a1a2e;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pwd-item .pwd-val {
+            color: #00ff88;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+            flex: 1;
+        }
+
+        .pwd-item .pwd-str {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .del-btn {
+            background: #ff6b6b;
+            color: #fff;
+            border: none;
+            padding: 3px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        /* Auth Tabs */
+        .auth-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #0f3460;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 9px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.2s;
+            background: #1a1a2e;
+            color: #888;
+        }
+
+        .auth-tab.active {
+            background: #00ff88;
+            color: #1a1a2e;
+        }
+
+        /* Status */
+        .status-msg {
+            text-align: center;
+            padding: 8px;
+            font-size: 12px;
+            border-radius: 6px;
+            margin-top: 8px;
+            min-height: 30px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar       { width:5px; }
+        ::-webkit-scrollbar-track { background:#1a1a2e; }
+        ::-webkit-scrollbar-thumb { background:#00ff88; border-radius:5px; }
+
+        .hidden { display: none !important; }
+
+        .strength-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .enc-box {
+            background: #0f3460;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-top: 8px;
+        }
+
+        .enc-box label {
+            color: #888;
+            font-size: 11px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .enc-box span {
+            color: #ffd93d;
+            font-family: monospace;
+            font-size: 11px;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+    <div class="navbar-brand">Strong Password Generator</div>
+    <div class="navbar-right" id="navbar-right">
+        <button class="nav-btn login"
+                onclick="showAuth('login')">Login</button>
+        <button class="nav-btn register"
+                onclick="showAuth('register')">Register</button>
+    </div>
+</div>
+
+<div class="main-layout">
+
+    <!-- LEFT COLUMN -->
+    <div>
+
+        <!-- Generator Card -->
+        <div class="card" style="margin-bottom:20px">
+            <div class="card-title">Password Generator</div>
+
+            <!-- Length -->
+            <div class="slider-row">
+                <label>Length:</label>
+                <input type="range" id="length-slider"
+                       min="8" max="64" value="16"
+                       oninput="updateLen(this.value)">
+                <span class="length-num" id="len-val">16</span>
+            </div>
+
+            <div class="quick-btns">
+                <button class="quick-btn" onclick="setLen(8)">8</button>
+                <button class="quick-btn" onclick="setLen(12)">12</button>
+                <button class="quick-btn" onclick="setLen(16)">16</button>
+                <button class="quick-btn" onclick="setLen(24)">24</button>
+                <button class="quick-btn" onclick="setLen(32)">32</button>
+                <button class="quick-btn" onclick="setLen(64)">64</button>
+            </div>
+
+            <!-- Options -->
+            <div class="check-row">
+                <input type="checkbox" id="up" checked>
+                <label for="up" class="up">Uppercase (A-Z)</label>
+                <span class="eg">A B C</span>
+            </div>
+            <div class="check-row">
+                <input type="checkbox" id="lo" checked>
+                <label for="lo" class="lo">Lowercase (a-z)</label>
+                <span class="eg">a b c</span>
+            </div>
+            <div class="check-row">
+                <input type="checkbox" id="nu" checked>
+                <label for="nu" class="nu">Numbers (0-9)</label>
+                <span class="eg">1 2 3</span>
+            </div>
+            <div class="check-row" style="margin-bottom:12px">
+                <input type="checkbox" id="sy" checked>
+                <label for="sy" class="sy">Symbols (!@#)</label>
+                <span class="eg">! @ #</span>
+            </div>
+
+            <!-- Generate -->
+            <button class="btn btn-green" onclick="generate()"
+                    id="gen-btn">
+                Generate Password
+            </button>
+
+            <!-- Result -->
+            <div class="password-result">
+                <label>Generated Password (Python):</label>
+                <div id="pwd-display">
+                    Click Generate...
+                </div>
+            </div>
+
+            <!-- Encrypted View -->
+            <div class="enc-box" id="enc-box" style="display:none">
+                <label>Backend Encrypted Form:</label>
+                <span id="enc-display">--</span>
+            </div>
+
+            <!-- Actions -->
+            <div class="action-row">
+                <button class="act-btn"
+                        style="background:#4d96ff;color:#fff"
+                        onclick="copyPwd()">Copy</button>
+                <button class="act-btn"
+                        style="background:#ff6b6b;color:#fff"
+                        onclick="savePwd()">Save</button>
+                <button class="act-btn"
+                        style="background:#555;color:#fff"
+                        onclick="clearPwd()">Clear</button>
+            </div>
+
+            <!-- Status -->
+            <div class="status-msg" id="gen-status"></div>
+        </div>
+
+        <!-- Auth Card -->
+        <div class="card" id="auth-card">
+            <div class="auth-tabs">
+                <button class="auth-tab active"
+                        id="tab-login"
+                        onclick="switchTab('login')">Login</button>
+                <button class="auth-tab"
+                        id="tab-register"
+                        onclick="switchTab('register')">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <div id="login-form">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="login-username"
+                           placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password"
+                           placeholder="Enter password">
+                </div>
+                <button class="btn btn-blue"
+                        onclick="loginUser()">Login</button>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-form" class="hidden">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="reg-username"
+                           placeholder="Choose username">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email"
+                           placeholder="Enter email">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="reg-password"
+                           placeholder="Choose password">
+                </div>
+                <button class="btn btn-green"
+                        onclick="registerUser()">Register</button>
+            </div>
+
+            <div class="status-msg" id="auth-status"></div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div>
+
+        <!-- Strength Card -->
+        <div class="card" style="margin-bottom:20px">
+            <div class="card-title">Password Strength</div>
+
+            <div class="strength-header">
+                <span>Strength Level:</span>
+                <span id="str-text"
+                      style="font-weight:bold;color:#888">--</span>
+            </div>
+
+            <div class="str-bar-bg">
+                <div id="str-bar"></div>
+            </div>
+
+            <div class="str-labels">
+                <span>Very Weak</span>
+                <span>Weak</span>
+                <span>Medium</span>
+                <span>Strong</span>
+                <span>Very Strong</span>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="card-title" style="margin-top:10px">
+                Resource Recommendations
+            </div>
+            <div class="rec-list" id="rec-list">
+                <div class="rec-item">
+                    Generate a password to see recommendations...
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Card -->
+        <div class="card" id="dashboard-card">
+            <div class="card-title">Data Dashboard</div>
+
+            <!-- Not logged in -->
+            <div id="dash-login-msg">
+                <p style="color:#555; font-size:13px;
+                           text-align:center; padding:20px;">
+                    Please login to view your dashboard
+                </p>
+            </div>
+
+            <!-- Dashboard Data -->
+            <div id="dash-data" class="hidden">
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="num" id="dash-total">0</div>
+                        <div class="lbl">Total Saved</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="num" id="dash-strong">0</div>
+                        <div class="lbl">Strong Passwords</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="num" id="dash-weak">0</div>
+                        <div class="lbl">Weak Passwords</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="num" id="dash-since">--</div>
+                        <div class="lbl">Member Since</div>
+                    </div>
+                </div>
+
+                <div class="card-title">Saved Passwords</div>
+                <div class="pwd-list" id="pwd-list">
+                    <p style="color:#555;font-size:12px;text-align:center">
+                        No passwords saved yet
+                    </p>
+                </div>
+
+                <button class="btn btn-red"
+                        onclick="logoutUser()"
+                        style="margin-top:12px">
+                    Logout
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let currentPassword = '';
+    let currentStrength = '';
+
+    // Length
+    function updateLen(v) {
+        document.getElementById('len-val').textContent = v;
+    }
+
+    function setLen(l) {
+        document.getElementById('length-slider').value = l;
+        document.getElementById('len-val').textContent  = l;
+    }
+
+    // Generate
+    async function generate() {
+        const btn     = document.getElementById('gen-btn');
+        btn.textContent = 'Generating...';
+        btn.disabled    = true;
+
+        const data = {
+            length   : parseInt(document.getElementById('length-slider').value),
+            uppercase: document.getElementById('up').checked,
+            lowercase: document.getElementById('lo').checked,
+            numbers  : document.getElementById('nu').checked,
+            symbols  : document.getElementById('sy').checked
+        };
+
+        try {
+            const res    = await fetch('/generate', {
+                method : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body   : JSON.stringify(data)
+            });
+            const result = await res.json();
+
+            if (result.error) {
+                setStatus('gen-status', result.error, '#ff6b6b');
+                return;
+            }
+
+            currentPassword = result.password;
+            currentStrength = result.strength;
+
+            document.getElementById('pwd-display').textContent
+                = result.password;
+
+            // Show encrypted
+            document.getElementById('enc-box').style.display = 'block';
+            document.getElementById('enc-display').textContent
+                = result.password.split('').map(c =>
+                    c.charCodeAt(0).toString(16)).join(' ');
+
+            updateStrength(result.strength);
+            updateRecommendations(result.recommendations);
+            setStatus('gen-status',
+                'Password generated by Python!', '#00ff88');
+
+        } catch(e) {
+            setStatus('gen-status',
+                'Error! Make sure Flask is running.', '#ff6b6b');
+        } finally {
+            btn.textContent = 'Generate Password';
+            btn.disabled    = false;
+        }
+    }
+
+    // Strength
+    function updateStrength(strength) {
+        const levels = {
+            'VERY STRONG': { color:'#00ff88', width:'100%' },
+            'STRONG'     : { color:'#6bcb77', width:'80%'  },
+            'MEDIUM'     : { color:'#ffd93d', width:'60%'  },
+            'WEAK'       : { color:'#ff6b6b', width:'40%'  },
+            'VERY WEAK'  : { color:'#ff0000', width:'20%'  },
+        };
+        const l = levels[strength] || levels['VERY WEAK'];
+        document.getElementById('str-text').textContent     = strength;
+        document.getElementById('str-text').style.color     = l.color;
+        document.getElementById('str-bar').style.width      = l.width;
+        document.getElementById('str-bar').style.background = l.color;
+    }
+
+    // Recommendations
+    function updateRecommendations(recs) {
+        const list = document.getElementById('rec-list');
+        list.innerHTML = recs.map(r =>
+            `<div class="rec-item">${r}</div>`
+        ).join('');
+    }
+
+    // Copy
+    function copyPwd() {
+        if (!currentPassword) {
+            setStatus('gen-status',
+                'Generate a password first!', '#ff6b6b');
+            return;
+        }
+        navigator.clipboard.writeText(currentPassword).then(() => {
+            setStatus('gen-status',
+                'Password copied!', '#4d96ff');
+        });
+    }
+
+    // Save
+    async function savePwd() {
+        if (!currentPassword) {
+            setStatus('gen-status',
+                'Generate a password first!', '#ff6b6b');
+            return;
+        }
+
+        try {
+            const res = await fetch('/save_password', {
+                method : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body   : JSON.stringify({
+                    password: currentPassword,
+                    strength: currentStrength
+                })
+            });
+            const result = await res.json();
+
+            if (result.error) {
+                setStatus('gen-status', result.error, '#ff6b6b');
+                return;
+            }
+
+            setStatus('gen-status',
+                'Password saved securely!', '#ffd93d');
+            loadDashboard();
+
+        } catch(e) {
+            setStatus('gen-status', 'Error saving!', '#ff6b6b');
+        }
+    }
+
+    // Clear
+    function clearPwd() {
+        currentPassword = '';
+        currentStrength = '';
+        document.getElementById('pwd-display').textContent
+            = 'Click Generate...';
+        document.getElementById('enc-box').style.display = 'none';
+        document.getElementById('str-text').textContent  = '--';
+        document.getElementById('str-text').style.color  = '#888';
+        document.getElementById('str-bar').style.width   = '0%';
+        document.getElementById('rec-list').innerHTML    =
+            '<div class="rec-item">Generate a password to see recommendations...</div>';
+        setStatus('gen-status', 'Cleared!', '#888');
+    }
+
+    // Auth Tab Switch
+    function switchTab(tab) {
+        document.getElementById('login-form').classList
+            .toggle('hidden', tab !== 'login');
+        document.getElementById('register-form').classList
+            .toggle('hidden', tab !== 'register');
+        document.getElementById('tab-login').classList
+            .toggle('active', tab === 'login');
+        document.getElementById('tab-register').classList
+            .toggle('active', tab === 'register');
+    }
+
+    function showAuth(tab) { switchTab(tab); }
+
+    // Register
+    async function registerUser() {
+        const data = {
+            username: document.getElementById('reg-username').value,
+            email   : document.getElementById('reg-email').value,
+            password: document.getElementById('reg-password').value
+        };
+
+        try {
+            const res    = await fetch('/register', {
+                method : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body   : JSON.stringify(data)
+            });
+            const result = await res.json();
+
+            if (result.error) {
+                setStatus('auth-status', result.error, '#ff6b6b');
+                return;
+            }
+
+            setStatus('auth-status',
+                result.message, '#00ff88');
+            updateNavbar(result.username);
+            loadDashboard();
+
+        } catch(e) {
+            setStatus('auth-status', 'Error!', '#ff6b6b');
+        }
+    }
+
+    // Login
+    async function loginUser() {
+        const data = {
+            username: document.getElementById('login-username').value,
+            password: document.getElementById('login-password').value
+        };
+
+        try {
+            const res    = await fetch('/login', {
+                method : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body   : JSON.stringify(data)
+            });
+            const result = await res.json();
+
+            if (result.error) {
+                setStatus('auth-status', result.error, '#ff6b6b');
+                return;
+            }
+
+            setStatus('auth-status',
+                result.message, '#00ff88');
+            updateNavbar(result.username);
+            loadDashboard();
+
+        } catch(e) {
+            setStatus('auth-status', 'Error!', '#ff6b6b');
+        }
+    }
+
+    // Logout
+    async function logoutUser() {
+        await fetch('/logout', { method: 'POST' });
+        location.reload();
+    }
+
+    // Update Navbar
+    function updateNavbar(username) {
+        document.getElementById('navbar-right').innerHTML = `
+            <span class="user-info">Welcome, ${username}!</span>
+            <button class="nav-btn logout"
+                    onclick="logoutUser()">Logout</button>
+        `;
+        document.getElementById('dash-login-msg').classList
+            .add('hidden');
+        document.getElementById('dash-data').classList
+            .remove('hidden');
+    }
+
+    // Dashboard
+    async function loadDashboard() {
+        try {
+            const res    = await fetch('/dashboard');
+            const result = await res.json();
+
+            if (result.error) return;
+
+            document.getElementById('dash-total').textContent
+                = result.total_saved;
+            document.getElementById('dash-strong').textContent
+                = (result.strength_count['VERY STRONG'] || 0) +
+                  (result.strength_count['STRONG'] || 0);
+            document.getElementById('dash-weak').textContent
+                = (result.strength_count['WEAK'] || 0) +
+                  (result.strength_count['VERY WEAK'] || 0);
+            document.getElementById('dash-since').textContent
+                = result.member_since;
+
+            const colors = {
+                'VERY STRONG': '#00ff88',
+                'STRONG'     : '#6bcb77',
+                'MEDIUM'     : '#ffd93d',
+                'WEAK'       : '#ff6b6b',
+                'VERY WEAK'  : '#ff0000'
+            };
+
+            const list = document.getElementById('pwd-list');
+            if (result.passwords.length === 0) {
+                list.innerHTML = `
+                    <p style="color:#555;font-size:12px;text-align:center">
+                        No passwords saved yet
+                    </p>`;
+            } else {
+                list.innerHTML = result.passwords.map(p => `
+                    <div class="pwd-item">
+                        <span class="pwd-val">${p.password}</span>
+                        <span class="pwd-str"
+                              style="background:${colors[p.strength]}22;
+                                     color:${colors[p.strength]}">
+                            ${p.strength}
+                        </span>
+                        <button class="del-btn"
+                                onclick="deletePwd(${p.id})">Del</button>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('dash-login-msg')
+                .classList.add('hidden');
+            document.getElementById('dash-data')
+                .classList.remove('hidden');
+
+        } catch(e) {}
+    }
+
+    // Delete Password
+    async function deletePwd(id) {
+        try {
+            const res = await fetch(`/delete_password/${id}`,
+                { method: 'DELETE' });
+            const result = await res.json();
+            if (result.success) loadDashboard();
+        } catch(e) {}
+    }
+
+    // Status Helper
+    function setStatus(id, msg, color) {
+        const el       = document.getElementById(id);
+        el.textContent = msg;
+        el.style.color = color;
+    }
+
+    // Load dashboard on page load if logged in
+    loadDashboard();
+</script>
+
+</body>
+</html>
